@@ -4,7 +4,7 @@
 // see: https://zed.dev/docs/debugger
 [
   {
-    "label": "Debug native binary",
+    "label": "Debug C",
     "build": {
       "command": "zig",
       "args": ["cc", "-Wall", "-Werror", "main.c"],
@@ -13,10 +13,10 @@
     "program": "$ZED_WORKTREE_ROOT/c/a.out",
     "request": "launch",
     "adapter": "CodeLLDB",
-    "args": ["$ZED_WORKTREE_ROOT/basic.txt"]
+    "args": ["$ZED_WORKTREE_ROOT/basic.sh"]
   },
   {
-    "label": "Debug zig",
+    "label": "Debug Zig",
     "build": {
       "command": "zig",
       "args": ["build", "-Doptimize=debug"],
@@ -25,6 +25,6 @@
     "program": "$ZED_WORKTREE_ROOT/zig/zig-out/bin/zig_practice",
     "request": "launch",
     "adapter": "CodeLLDB",
-    "args": ["$ZED_WORKTREE_ROOT/basic.txt"]
+    "args": ["$ZED_WORKTREE_ROOT/basic.sh"]
   }
 ]
