@@ -3,7 +3,7 @@
 
 # cmd3;
 #
-# cmd4long > output.txt;
+ls -al > output.txt;
 
 # cmd5;
 
