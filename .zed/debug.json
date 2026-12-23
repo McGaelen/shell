@@ -3,28 +3,39 @@
 // For more documentation on how to configure debug tasks,
 // see: https://zed.dev/docs/debugger
 [
+  // {
+  //   "label": "Debug C",
+  //   "build": {
+  //     "command": "zig",
+  //     "args": ["cc", "-Wall", "-Werror", "main.c"],
+  //     "cwd": "$ZED_WORKTREE_ROOT/c"
+  //   },
+  //   "program": "$ZED_WORKTREE_ROOT/c/a.out",
+  //   "request": "launch",
+  //   "adapter": "CodeLLDB",
+  //   "args": ["$ZED_WORKTREE_ROOT/examples/basic.sh"]
+  // },
   {
-    "label": "Debug C",
-    "build": {
-      "command": "zig",
-      "args": ["cc", "-Wall", "-Werror", "main.c"],
-      "cwd": "$ZED_WORKTREE_ROOT/c"
-    },
-    "program": "$ZED_WORKTREE_ROOT/c/a.out",
-    "request": "launch",
-    "adapter": "CodeLLDB",
-    "args": ["$ZED_WORKTREE_ROOT/basic.sh"]
-  },
-  {
-    "label": "Debug Zig",
+    "label": "zig run examples/basic.sh",
     "build": {
       "command": "zig",
       "args": ["build", "-Doptimize=debug"],
-      "cwd": "$ZED_WORKTREE_ROOT/zig"
+      "cwd": "$ZED_WORKTREE_ROOT"
     },
-    "program": "$ZED_WORKTREE_ROOT/zig/zig-out/bin/zig_practice",
+    "program": "$ZED_WORKTREE_ROOT/zig-out/bin/zig_practice",
     "request": "launch",
     "adapter": "CodeLLDB",
-    "args": ["$ZED_WORKTREE_ROOT/basic.sh"]
+    "args": ["$ZED_WORKTREE_ROOT/examples/basic.sh"]
+  },
+  {
+    "label": "zig tests",
+    "build": {
+      "command": "zig",
+      "args": ["build", "-Doptimize=debug"],
+      "cwd": "$ZED_WORKTREE_ROOT"
+    },
+    "program": "$ZED_WORKTREE_ROOT/zig-out/bin/zig_practice_test",
+    "request": "launch",
+    "adapter": "CodeLLDB"
   }
 ]

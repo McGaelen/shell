@@ -1,7 +1,5 @@
 const std = @import("std");
 
-const CommandSegmentList = @import("CommandSegmentList.zig");
-
 const Io = std.Io;
 const print = std.debug.print;
 const log = std.log;
@@ -86,7 +84,7 @@ const Argv = struct {
 
 const RedirectionType = enum { none, file, variable };
 
-fn run(arena: *ArenaAllocator, gpa: Allocator, io: Io, script: *std.Io.Reader) !void {
+fn run(arena: *ArenaAllocator, gpa: Allocator, io: Io, file: *std.Io.Reader) !void {
   // vars are persisted for the entire script
   var vars = std.StringHashMap([]const u8).init(gpa);
   defer vars.deinit();
@@ -98,27 +96,27 @@ fn run(arena: *ArenaAllocator, gpa: Allocator, io: Io, script: *std.Io.Reader) !
   var redirect_type: RedirectionType = .none;
   var redirect_name = try ArrayList(u8).initCapacity(allocator, 20);
 
-  tk: switch (try script.takeByte()) {
+  tk: switch (try file.takeByte()) {
     // Comment
     '#' => {
-      _ = try script.discardDelimiterInclusive('\n');
-      continue :tk try script.takeByte();
+      _ = try file.discardDelimiterInclusive('\n');
+      continue :tk try file.takeByte();
     },
 
     // Interpolations
-    '{' => switch (try script.takeByte()) {
+    '{' => switch (try file.takeByte()) {
       '$' => {
         var variableName = try ArrayList(u8).initCapacity(allocator, 10);
-        variable: switch (try script.takeByte()) {
+        variable: switch (try file.takeByte()) {
           '}' => {
             if (vars.get(try variableName.toOwnedSlice(allocator))) |value| {
               try argv.appendSlice(value);
             }
-            continue :tk try script.takeByte();
+            continue :tk try file.takeByte();
           },
           else => |char| {
             try variableName.append(allocator, char);
-            continue :variable try script.takeByte();
+            continue :variable try file.takeByte();
           }
         }
       },
@@ -128,16 +126,16 @@ fn run(arena: *ArenaAllocator, gpa: Allocator, io: Io, script: *std.Io.Reader) !
     },
 
     '>' => {
-      redirection: switch (try script.takeByte()) {
+      redirection: switch (try file.takeByte()) {
         // skip any initial whitespace
-        ' ', '\t', '\n' => continue :redirection try script.takeByte(),
+        ' ', '\t', '\n' => continue :redirection try file.takeByte(),
         else => |char| {
           if (redirect_type == .none) {
             redirect_type = if (char == '$') .variable else .file;
           }
 
           // Skip the dollar sign if it's a variable name
-          const first = if (redirect_type == .variable) try script.takeByte() else char;
+          const first = if (redirect_type == .variable) try file.takeByte() else char;
 
           var ended = false;
           redirection_name: switch (first) {
@@ -145,7 +143,7 @@ fn run(arena: *ArenaAllocator, gpa: Allocator, io: Io, script: *std.Io.Reader) !
             // before popping back out to the main loop.
             ' ', '\t', '\n' => {
               ended = true;
-              continue :redirection_name try script.takeByte();
+              continue :redirection_name try file.takeByte();
             },
             // end the redirection and pop back to main loop once we find a terminator
             '|', ';' => |c| continue :tk c,
@@ -154,7 +152,7 @@ fn run(arena: *ArenaAllocator, gpa: Allocator, io: Io, script: *std.Io.Reader) !
                 std.process.fatal("Found trailing characters after redirection.", .{});
               }
               try redirect_name.append(allocator, c);
-              continue :redirection_name try script.takeByte();
+              continue :redirection_name try file.takeByte();
             }
           }
         }
@@ -166,7 +164,7 @@ fn run(arena: *ArenaAllocator, gpa: Allocator, io: Io, script: *std.Io.Reader) !
     // Whitespace
     ' ', '\t', '\n' => {
       try argv.nextIfLastNotEmpty();
-      continue :tk try script.takeByte();
+      continue :tk try file.takeByte();
     },
 
     // Command terminator
@@ -242,13 +240,13 @@ fn run(arena: *ArenaAllocator, gpa: Allocator, io: Io, script: *std.Io.Reader) !
       redirect_type = .none;
       redirect_name = try ArrayList(u8).initCapacity(allocator, 20);
 
-      continue :tk try script.takeByte();
+      continue :tk try file.takeByte();
     },
 
     else => |char| {
       try argv.append(char);
       // append to current string segment
-      continue :tk try script.takeByte();
+      continue :tk try file.takeByte();
     }
   }
 }
