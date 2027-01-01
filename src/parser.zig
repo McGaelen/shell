@@ -16,7 +16,7 @@ const Arg = Command.Arg;
 const SPECIAL_CHARS: []const u8 = " \n\t;|#{}()><";
 var nest_level: i32 = 0;
 
-pub fn parseActuallyFlat(a: Allocator, file: *Io.Reader, cmds: *ArrayList(Command)) !void {
+pub fn parse(a: Allocator, file: *Io.Reader, cmds: *ArrayList(Command)) !void {
   std.debug.assert(cmds.items.len == 0);
 
   try cmds.append(a, try .init(a));
@@ -43,14 +43,14 @@ pub fn parseActuallyFlat(a: Allocator, file: *Io.Reader, cmds: *ArrayList(Comman
 
     '{' => {
       var sub_args: ArrayList(Command) = try .initCapacity(a, 10);
-      try parseActuallyFlat(a, file, &sub_args);
+      try parse(a, file, &sub_args);
       try Command.upsert(cmds, a, .{ .inline_script = sub_args });
       continue :next_arg try takeBytePrint(file);
     },
 
     '(' => {
       var sub_args: ArrayList(Command) = try .initCapacity(a, 10);
-      try parseActuallyFlat(a, file, &sub_args);
+      try parse(a, file, &sub_args);
       try Command.upsert(cmds, a, .{ .substitution = sub_args });
       continue :next_arg try takeBytePrint(file);
     },
@@ -184,7 +184,7 @@ test "should parse basic system_commands" {
   var actual: ArrayList(Command) = try .initCapacity(allocator, 10);
   defer actual.deinit(allocator);
 
-  parseActuallyFlat(allocator, &test_file, &actual) catch |err| switch (err) {
+  parse(allocator, &test_file, &actual) catch |err| switch (err) {
     error.EndOfStream => {},
     else => return err,
   };

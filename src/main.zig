@@ -29,7 +29,7 @@ pub fn main(init: std.process.Init) !void {
   const file = &file_reader.interface;
 
   var cmds: ArrayList(Command) = try .initCapacity(process_alloc, 10);
-  parser.parseActuallyFlat(process_alloc, file, &cmds) catch |err| switch (err) {
+  parser.parse(process_alloc, file, &cmds) catch |err| switch (err) {
     error.EndOfStream => {},
     else => return err,
   };
